@@ -4,9 +4,169 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>4NW</title>
+  <style>
+    /* Caberu.be Popup Ad Styles */
+    #caberu-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #caberu-overlay.active {
+      display: flex;
+    }
+
+    #caberu-popup {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 40px 36px 32px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.3s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    #caberu-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #666;
+      line-height: 1;
+    }
+
+    #caberu-close:hover {
+      color: #111;
+    }
+
+    #caberu-popup .caberu-logo {
+      font-size: 28px;
+      font-weight: 800;
+      color: #e63946;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    #caberu-popup .caberu-tagline {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    #caberu-popup h2 {
+      font-size: 20px;
+      margin: 0 0 12px;
+      color: #111;
+    }
+
+    #caberu-popup p {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+      margin: 0 0 24px;
+    }
+
+    #caberu-popup .caberu-cta {
+      display: inline-block;
+      background: #e63946;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      transition: background 0.2s;
+    }
+
+    #caberu-popup .caberu-cta:hover {
+      background: #c1121f;
+    }
+
+    #caberu-popup .caberu-skip {
+      display: block;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #aaa;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    #caberu-popup .caberu-skip:hover {
+      color: #666;
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body>
   <h1>Dit is een hoofding (heading)</h1>
   <p>Dit is een paragraaf</p>
+
+  <!-- Caberu.be Popup Ad -->
+  <div id="caberu-overlay" role="dialog" aria-modal="true" aria-labelledby="caberu-title">
+    <div id="caberu-popup">
+      <button id="caberu-close" aria-label="Sluiten">&times;</button>
+      <div class="caberu-logo">Caberu.be</div>
+      <div class="caberu-tagline">Jouw online bestemming</div>
+      <h2 id="caberu-title">Ontdek Caberu.be!</h2>
+      <p>
+        Bezoek <strong>Caberu.be</strong> voor het beste aanbod. Kwaliteit,
+        gemak en geweldige deals — allemaal op één plek.
+      </p>
+      <a class="caberu-cta" href="https://caberu.be" target="_blank" rel="noopener noreferrer">
+        Bezoek Caberu.be
+      </a>
+      <button class="caberu-skip" id="caberu-skip">Nee, bedankt</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var overlay = document.getElementById('caberu-overlay');
+      var closeBtn = document.getElementById('caberu-close');
+      var skipBtn  = document.getElementById('caberu-skip');
+
+      function showPopup() {
+        overlay.classList.add('active');
+      }
+
+      function hidePopup() {
+        overlay.classList.remove('active');
+      }
+
+      // Show popup after 1.5 seconds
+      setTimeout(showPopup, 1500);
+
+      closeBtn.addEventListener('click', hidePopup);
+      skipBtn.addEventListener('click', hidePopup);
+
+      // Close when clicking outside the popup box
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) hidePopup();
+      });
+
+      // Close on Escape key
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hidePopup();
+      });
+    })();
+  </script>
 </body>
 </html>
