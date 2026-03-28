@@ -1,172 +1,907 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>4NW</title>
+  <title>Cycling Club Tracker</title>
   <style>
-    /* Caberu.be Popup Ad Styles */
-    #caberu-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow: #f5c518;
+      --dark: #1a1a2e;
+      --card: #16213e;
+      --card2: #0f3460;
+      --text: #e0e0e0;
+      --muted: #8a8a9a;
+      --green: #4caf50;
+      --red: #e63946;
+      --blue: #2196f3;
+      --orange: #ff9800;
+      --border: #2a2a4a;
     }
 
-    #caberu-overlay.active {
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--card);
+      border-bottom: 3px solid var(--yellow);
+      padding: 14px 20px;
       display: flex;
+      align-items: center;
+      gap: 14px;
     }
+    header .logo { font-size: 28px; }
+    header h1 { font-size: 1.4rem; font-weight: 800; color: var(--yellow); }
+    header span { font-size: 0.8rem; color: var(--muted); margin-top: 2px; display: block; }
 
-    #caberu-popup {
-      background: #ffffff;
+    /* TABS */
+    nav {
+      display: flex;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      gap: 4px;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    nav button.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+    nav button:hover:not(.active) { color: var(--text); }
+
+    /* MAIN */
+    main { padding: 20px; max-width: 1000px; margin: 0 auto; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 40px 36px 32px;
-      max-width: 420px;
-      width: 90%;
-      text-align: center;
-      position: relative;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      animation: popIn 0.3s ease-out;
+      padding: 20px;
+      margin-bottom: 16px;
     }
+    .card h2 { font-size: 1rem; font-weight: 700; color: var(--yellow); margin-bottom: 14px; }
 
-    @keyframes popIn {
-      from { transform: scale(0.85); opacity: 0; }
-      to   { transform: scale(1);    opacity: 1; }
+    /* BUTTONS */
+    .btn {
+      border: none; cursor: pointer; border-radius: 8px;
+      padding: 9px 18px; font-size: 0.85rem; font-weight: 700;
+      transition: opacity 0.15s, transform 0.1s;
     }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+    .btn-yellow { background: var(--yellow); color: #000; }
+    .btn-green  { background: var(--green);  color: #fff; }
+    .btn-red    { background: var(--red);    color: #fff; }
+    .btn-blue   { background: var(--blue);   color: #fff; }
+    .btn-orange { background: var(--orange); color: #000; }
+    .btn-ghost  { background: transparent; border: 1px solid var(--border); color: var(--text); }
 
-    #caberu-close {
-      position: absolute;
-      top: 12px;
-      right: 16px;
-      background: none;
-      border: none;
-      font-size: 22px;
-      cursor: pointer;
-      color: #666;
-      line-height: 1;
-    }
-
-    #caberu-close:hover {
-      color: #111;
-    }
-
-    #caberu-popup .caberu-logo {
-      font-size: 28px;
-      font-weight: 800;
-      color: #e63946;
-      margin-bottom: 8px;
-      letter-spacing: -0.5px;
-    }
-
-    #caberu-popup .caberu-tagline {
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 20px;
-    }
-
-    #caberu-popup h2 {
-      font-size: 20px;
-      margin: 0 0 12px;
-      color: #111;
-    }
-
-    #caberu-popup p {
-      font-size: 14px;
-      color: #555;
-      line-height: 1.6;
-      margin: 0 0 24px;
-    }
-
-    #caberu-popup .caberu-cta {
-      display: inline-block;
-      background: #e63946;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 28px;
+    /* INPUTS */
+    input[type="text"] {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--yellow); }
+
+    /* ===== MEMBERS TAB ===== */
+    .add-member-row {
+      display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .add-member-row input { flex: 1; min-width: 160px; }
+
+    .member-list { display: flex; flex-direction: column; gap: 8px; }
+    .member-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card2); border-radius: 8px; padding: 10px 14px;
+    }
+    .member-name { font-weight: 600; font-size: 0.95rem; }
+    .member-stats { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .member-actions { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      color: var(--yellow);
       font-weight: 700;
-      font-size: 15px;
-      transition: background 0.2s;
     }
 
-    #caberu-popup .caberu-cta:hover {
-      background: #c1121f;
-    }
+    /* ===== SESSION TAB ===== */
+    .session-setup { }
+    .setup-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 
-    #caberu-popup .caberu-skip {
+    /* Active session layout */
+    .session-active { }
+    .bikes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) { .bikes-grid { grid-template-columns: 1fr; } }
+
+    .bike-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .bike-card.bike1 { border-color: #2196f3; }
+    .bike-card.bike2 { border-color: #ff9800; }
+
+    .bike-header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .bike-title { font-weight: 800; font-size: 1rem; }
+    .bike1 .bike-title { color: #2196f3; }
+    .bike2 .bike-title { color: #ff9800; }
+
+    .current-rider {
+      text-align: center;
+      background: var(--card2);
+      border-radius: 10px;
+      padding: 14px 10px;
+    }
+    .current-rider .rider-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .current-rider .rider-name { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
+    .current-rider .rider-name.empty { color: var(--muted); font-size: 1rem; font-style: italic; }
+
+    .stopwatch {
+      text-align: center;
+      font-size: 2.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      color: var(--yellow);
+    }
+    .stopwatch.running { color: var(--green); }
+
+    .timer-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    .lap-list {
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .lap-list:empty::after {
+      content: "No laps yet";
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 10px 0;
       display: block;
-      margin-top: 14px;
-      font-size: 12px;
-      color: #aaa;
-      cursor: pointer;
-      background: none;
-      border: none;
+    }
+    .lap-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card2); border-radius: 6px;
+      padding: 5px 10px; font-size: 0.8rem;
+    }
+    .lap-num { color: var(--muted); }
+    .lap-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .lap-best { color: var(--green); }
+    .lap-worst { color: var(--red); }
+
+    .next-rider-btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 0.9rem;
     }
 
-    #caberu-popup .caberu-skip:hover {
-      color: #666;
-      text-decoration: underline;
+    /* QUEUE */
+    .queue-card { }
+    .queue-title { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .queue-list {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     }
+    .queue-list:empty::after {
+      content: "Queue is empty";
+      color: var(--muted); font-size: 0.85rem;
+    }
+    .queue-chip {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .queue-pos { color: var(--muted); font-size: 0.72rem; }
+    .queue-next { border-color: var(--yellow); color: var(--yellow); }
+
+    .session-info-bar {
+      display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .info-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+    }
+    .info-chip span { color: var(--muted); }
+    .info-chip strong { color: var(--yellow); font-size: 1rem; }
+
+    .end-session-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+    /* ===== HISTORY TAB ===== */
+    .history-empty { color: var(--muted); text-align: center; padding: 40px 0; font-size: 0.9rem; }
+    .session-entry {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .session-entry-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .session-entry-header:hover { background: rgba(255,255,255,0.04); }
+    .session-entry-title { font-weight: 700; }
+    .session-entry-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .session-entry-chevron { color: var(--muted); transition: transform 0.2s; }
+    .session-entry.open .session-entry-chevron { transform: rotate(180deg); }
+    .session-entry-body { display: none; padding: 0 18px 16px; }
+    .session-entry.open .session-entry-body { display: block; }
+
+    .ride-log-entry {
+      background: var(--card2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .ride-log-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .ride-log-rider { font-weight: 700; }
+    .ride-log-bike { font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+    .ride-log-bike.b1 { background: rgba(33,150,243,0.25); color: #2196f3; }
+    .ride-log-bike.b2 { background: rgba(255,152,0,0.25); color: #ff9800; }
+    .ride-log-laps { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ride-log-lap {
+      background: var(--card);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .ride-log-lap.best { color: var(--green); border: 1px solid var(--green); }
+    .ride-log-total { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* Utility */
+    .flex-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .mt8 { margin-top: 8px; }
+    .mt12 { margin-top: 12px; }
+    .text-muted { color: var(--muted); font-size: 0.85rem; }
+
+    /* Notification */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 22px; font-size: 0.85rem; font-weight: 600;
+      transition: transform 0.3s; z-index: 9999; pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .no-session-msg { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .no-session-msg .big { font-size: 3rem; margin-bottom: 12px; }
+    .no-session-msg p { margin-bottom: 16px; }
   </style>
 </head>
 <body>
-  <h1>Dit is een hoofding (heading)</h1>
-  <p>Dit is een paragraaf</p>
 
-  <!-- Caberu.be Popup Ad -->
-  <div id="caberu-overlay" role="dialog" aria-modal="true" aria-labelledby="caberu-title">
-    <div id="caberu-popup">
-      <button id="caberu-close" aria-label="Sluiten">&times;</button>
-      <div class="caberu-logo">Caberu.be</div>
-      <div class="caberu-tagline">Jouw online bestemming</div>
-      <h2 id="caberu-title">Ontdek Caberu.be!</h2>
-      <p>
-        Bezoek <strong>Caberu.be</strong> voor het beste aanbod. Kwaliteit,
-        gemak en geweldige deals — allemaal op één plek.
-      </p>
-      <a class="caberu-cta" href="https://caberu.be" target="_blank" rel="noopener noreferrer">
-        Bezoek Caberu.be
-      </a>
-      <button class="caberu-skip" id="caberu-skip">Nee, bedankt</button>
+<header>
+  <div class="logo">🚴</div>
+  <div>
+    <h1>Cycling Club Tracker</h1>
+    <span id="header-sub">Manage your club, track your laps</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('members')">Members</button>
+  <button onclick="switchTab('session')">Session</button>
+  <button onclick="switchTab('history')">History</button>
+</nav>
+
+<main>
+
+  <!-- MEMBERS TAB -->
+  <div id="tab-members" class="tab-panel active">
+    <div class="card">
+      <h2>Club Members</h2>
+      <div class="add-member-row">
+        <input type="text" id="member-name-input" placeholder="Rider name..." maxlength="30"
+               onkeydown="if(event.key==='Enter') addMember()">
+        <button class="btn btn-yellow" onclick="addMember()">Add Rider</button>
+      </div>
+      <div class="member-list" id="member-list"></div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      var overlay = document.getElementById('caberu-overlay');
-      var closeBtn = document.getElementById('caberu-close');
-      var skipBtn  = document.getElementById('caberu-skip');
+  <!-- SESSION TAB -->
+  <div id="tab-session" class="tab-panel">
+    <!-- Setup (no active session) -->
+    <div id="session-setup">
+      <div class="no-session-msg">
+        <div class="big">🚴‍♂️</div>
+        <p>No active session. Start one to begin tracking rides.</p>
+        <button class="btn btn-yellow" onclick="startSession()" id="start-session-btn">Start Session</button>
+      </div>
+    </div>
 
-      function showPopup() {
-        overlay.classList.add('active');
-      }
+    <!-- Active session -->
+    <div id="session-active" style="display:none">
+      <div class="session-info-bar" id="session-info-bar"></div>
 
-      function hidePopup() {
-        overlay.classList.remove('active');
-      }
+      <div class="bikes-grid">
+        <!-- Bike 1 -->
+        <div class="bike-card bike1" id="bike-card-0">
+          <div class="bike-header">
+            <div class="bike-title">🚲 Bike 1</div>
+            <div id="bike0-ride-count" class="badge">0 rides</div>
+          </div>
+          <div class="current-rider">
+            <div class="rider-label">Current Rider</div>
+            <div class="rider-name empty" id="bike0-rider">— No rider —</div>
+          </div>
+          <div class="stopwatch" id="bike0-timer">00:00.0</div>
+          <div class="timer-btns">
+            <button class="btn btn-green"  id="bike0-start" onclick="timerStart(0)">Start</button>
+            <button class="btn btn-ghost"  id="bike0-lap"   onclick="timerLap(0)" disabled>Lap</button>
+            <button class="btn btn-red"    id="bike0-stop"  onclick="timerStop(0)" disabled>Stop</button>
+            <button class="btn btn-ghost"  id="bike0-reset" onclick="timerReset(0)" disabled>Reset</button>
+          </div>
+          <div class="lap-list" id="bike0-laps"></div>
+          <button class="btn btn-orange next-rider-btn" id="bike0-next" onclick="nextRider(0)">
+            Next Rider ➜
+          </button>
+        </div>
 
-      // Show popup after 1.5 seconds
-      setTimeout(showPopup, 1500);
+        <!-- Bike 2 -->
+        <div class="bike-card bike2" id="bike-card-1">
+          <div class="bike-header">
+            <div class="bike-title">🚲 Bike 2</div>
+            <div id="bike1-ride-count" class="badge">0 rides</div>
+          </div>
+          <div class="current-rider">
+            <div class="rider-label">Current Rider</div>
+            <div class="rider-name empty" id="bike1-rider">— No rider —</div>
+          </div>
+          <div class="stopwatch" id="bike1-timer">00:00.0</div>
+          <div class="timer-btns">
+            <button class="btn btn-green"  id="bike1-start" onclick="timerStart(1)">Start</button>
+            <button class="btn btn-ghost"  id="bike1-lap"   onclick="timerLap(1)" disabled>Lap</button>
+            <button class="btn btn-red"    id="bike1-stop"  onclick="timerStop(1)" disabled>Stop</button>
+            <button class="btn btn-ghost"  id="bike1-reset" onclick="timerReset(1)" disabled>Reset</button>
+          </div>
+          <div class="lap-list" id="bike1-laps"></div>
+          <button class="btn btn-orange next-rider-btn" id="bike1-next" onclick="nextRider(1)">
+            Next Rider ➜
+          </button>
+        </div>
+      </div>
 
-      closeBtn.addEventListener('click', hidePopup);
-      skipBtn.addEventListener('click', hidePopup);
+      <!-- Queue -->
+      <div class="card">
+        <div class="queue-title">Rotation Queue — Waiting Riders</div>
+        <div class="queue-list" id="queue-list"></div>
+      </div>
 
-      // Close when clicking outside the popup box
-      overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) hidePopup();
-      });
+      <div class="end-session-row">
+        <button class="btn btn-red" onclick="endSession()">End Session</button>
+      </div>
+    </div>
+  </div>
 
-      // Close on Escape key
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') hidePopup();
-      });
-    })();
-  </script>
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="tab-panel">
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div style="padding:16px 20px 0; margin-bottom:4px">
+        <h2 style="margin-bottom:0">Session History</h2>
+      </div>
+      <div id="history-list" style="padding:0 16px 16px; margin-top:12px;"></div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let state = loadState();
+
+function defaultState() {
+  return {
+    members: [],      // { id, name, totalRides, totalLaps }
+    sessions: [],     // completed sessions
+    activeSession: null
+  };
+}
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('cycling-club-v1');
+    return s ? JSON.parse(s) : defaultState();
+  } catch { return defaultState(); }
+}
+
+function saveState() {
+  localStorage.setItem('cycling-club-v1', JSON.stringify(state));
+}
+
+// ==================== TIMER STATE ====================
+// Two independent timers
+const timers = [
+  { interval: null, running: false, startMs: 0, elapsed: 0, laps: [], splitStart: 0 },
+  { interval: null, running: false, startMs: 0, elapsed: 0, laps: [], splitStart: 0 }
+];
+
+// ==================== TABS ====================
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`nav button[onclick="switchTab('${name}')"]`).classList.add('active');
+  if (name === 'session') renderSession();
+  if (name === 'history') renderHistory();
+  if (name === 'members') renderMembers();
+}
+
+// ==================== MEMBERS ====================
+function addMember() {
+  const inp = document.getElementById('member-name-input');
+  const name = inp.value.trim();
+  if (!name) { toast('Enter a name first'); return; }
+  if (state.members.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+    toast('Name already exists'); return;
+  }
+  state.members.push({ id: uid(), name, totalRides: 0, totalLaps: 0 });
+  saveState();
+  inp.value = '';
+  renderMembers();
+}
+
+function removeMember(id) {
+  // Prevent removing rider currently on a bike
+  if (state.activeSession) {
+    const s = state.activeSession;
+    if (s.bikes.some(b => b.riderId === id)) {
+      toast('Cannot remove a rider currently on a bike'); return;
+    }
+  }
+  state.members = state.members.filter(m => m.id !== id);
+  // Also remove from queue if in active session
+  if (state.activeSession) {
+    state.activeSession.queue = state.activeSession.queue.filter(i => i !== id);
+  }
+  saveState();
+  renderMembers();
+  if (state.activeSession) renderSession();
+}
+
+function renderMembers() {
+  const list = document.getElementById('member-list');
+  if (!state.members.length) {
+    list.innerHTML = '<p class="text-muted" style="text-align:center;padding:20px 0">No riders yet. Add some above.</p>';
+    return;
+  }
+  list.innerHTML = state.members.map(m => `
+    <div class="member-item">
+      <div>
+        <div class="member-name">${esc(m.name)}</div>
+        <div class="member-stats">${m.totalRides} ride${m.totalRides !== 1 ? 's' : ''} &bull; ${m.totalLaps} lap${m.totalLaps !== 1 ? 's' : ''} total</div>
+      </div>
+      <div class="member-actions">
+        <div class="badge">#${state.members.indexOf(m) + 1}</div>
+        <button class="btn btn-red" style="padding:5px 10px;font-size:0.78rem" onclick="removeMember('${m.id}')">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==================== SESSION ====================
+function startSession() {
+  if (!state.members.length) {
+    toast('Add at least one rider first'); return;
+  }
+  state.activeSession = {
+    id: uid(),
+    startTime: Date.now(),
+    dateLabel: new Date().toLocaleDateString('en-GB', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }),
+    queue: state.members.map(m => m.id), // all members in queue
+    bikes: [
+      { riderId: null, rideCount: 0 },
+      { riderId: null, rideCount: 0 }
+    ],
+    rideLog: []
+  };
+
+  // Auto-assign first riders from queue
+  for (let b = 0; b < 2; b++) {
+    if (state.activeSession.queue.length) {
+      state.activeSession.bikes[b].riderId = state.activeSession.queue.shift();
+    }
+  }
+
+  // Reset timer state
+  timers.forEach(t => {
+    clearInterval(t.interval);
+    t.interval = null; t.running = false;
+    t.startMs = 0; t.elapsed = 0; t.laps = []; t.splitStart = 0;
+  });
+
+  saveState();
+  renderSession();
+}
+
+function endSession() {
+  if (!confirm('End session? Current lap data on bikes will be saved.')) return;
+
+  // Save any in-progress rides
+  for (let b = 0; b < 2; b++) {
+    const bike = state.activeSession.bikes[b];
+    const t = timers[b];
+    if (bike.riderId && t.laps.length > 0) {
+      commitRide(b, true);
+    }
+    clearInterval(t.interval);
+    t.interval = null; t.running = false;
+    t.elapsed = 0; t.laps = [];
+  }
+
+  const s = state.activeSession;
+  s.endTime = Date.now();
+  s.duration = s.endTime - s.startTime;
+  state.sessions.unshift(s); // newest first
+  state.activeSession = null;
+  saveState();
+
+  toast('Session saved!');
+  renderSession();
+  renderHistory();
+  renderMembers();
+}
+
+function nextRider(bikeIdx) {
+  const s = state.activeSession;
+  if (!s) return;
+
+  const t = timers[bikeIdx];
+  const bike = s.bikes[bikeIdx];
+
+  // Stop timer
+  if (t.running) {
+    clearInterval(t.interval);
+    t.interval = null;
+    t.running = false;
+    t.elapsed += Date.now() - t.startMs;
+  }
+
+  // Commit the current ride (even if no laps — at least record the ride)
+  if (bike.riderId) {
+    commitRide(bikeIdx, false);
+  }
+
+  // Reset timer
+  t.elapsed = 0; t.laps = []; t.startMs = 0; t.splitStart = 0;
+
+  // Rotate: put finished rider at back of queue
+  if (bike.riderId) {
+    s.queue.push(bike.riderId);
+  }
+
+  // Pull next rider from front of queue
+  bike.riderId = s.queue.length ? s.queue.shift() : null;
+  bike.rideCount = (bike.rideCount || 0) + 1;
+
+  saveState();
+  renderBike(bikeIdx);
+  renderQueue();
+  renderInfoBar();
+  renderTimerDisplay(bikeIdx);
+  renderLaps(bikeIdx);
+}
+
+function commitRide(bikeIdx, endSession) {
+  const s = state.activeSession;
+  const bike = s.bikes[bikeIdx];
+  const t = timers[bikeIdx];
+  if (!bike.riderId) return;
+
+  const lapTimes = t.laps.map(l => l.split);
+  const totalMs = t.laps.length ? t.laps[t.laps.length - 1].elapsed : t.elapsed;
+
+  s.rideLog.push({
+    riderId: bike.riderId,
+    bikeIdx,
+    laps: lapTimes,
+    totalMs,
+    timestamp: Date.now()
+  });
+
+  // Update member stats
+  const member = state.members.find(m => m.id === bike.riderId);
+  if (member) {
+    member.totalRides++;
+    member.totalLaps += lapTimes.length;
+  }
+}
+
+function renderSession() {
+  if (!state.activeSession) {
+    document.getElementById('session-setup').style.display = '';
+    document.getElementById('session-active').style.display = 'none';
+
+    // update start button
+    const btn = document.getElementById('start-session-btn');
+    if (btn) btn.disabled = !state.members.length;
+    return;
+  }
+  document.getElementById('session-setup').style.display = 'none';
+  document.getElementById('session-active').style.display = '';
+
+  renderInfoBar();
+  renderBike(0);
+  renderBike(1);
+  renderQueue();
+  renderTimerDisplay(0);
+  renderTimerDisplay(1);
+  renderLaps(0);
+  renderLaps(1);
+}
+
+function renderInfoBar() {
+  const s = state.activeSession;
+  const totalRides = s.rideLog.length;
+  const elapsed = Math.floor((Date.now() - s.startTime) / 1000);
+  const mins = Math.floor(elapsed / 60);
+  const secs = elapsed % 60;
+  document.getElementById('session-info-bar').innerHTML = `
+    <div class="info-chip"><span>Date</span><br><strong>${s.dateLabel}</strong></div>
+    <div class="info-chip"><span>Duration</span><br><strong>${pad(mins)}:${pad(secs)}</strong></div>
+    <div class="info-chip"><span>Completed Rides</span><br><strong>${totalRides}</strong></div>
+    <div class="info-chip"><span>Waiting</span><br><strong>${s.queue.length} rider${s.queue.length !== 1 ? 's' : ''}</strong></div>
+  `;
+}
+
+function renderBike(b) {
+  const s = state.activeSession;
+  const bike = s.bikes[b];
+  const riderEl = document.getElementById(`bike${b}-rider`);
+  const countEl = document.getElementById(`bike${b}-ride-count`);
+
+  if (bike.riderId) {
+    const m = state.members.find(m => m.id === bike.riderId);
+    riderEl.textContent = m ? m.name : 'Unknown';
+    riderEl.classList.remove('empty');
+  } else {
+    riderEl.textContent = '— No rider —';
+    riderEl.classList.add('empty');
+  }
+
+  // Count how many times this bike was used in this session
+  const bikeRides = s.rideLog.filter(r => r.bikeIdx === b).length;
+  countEl.textContent = bikeRides + ' ride' + (bikeRides !== 1 ? 's' : '');
+}
+
+function renderQueue() {
+  const s = state.activeSession;
+  const el = document.getElementById('queue-list');
+  if (!s.queue.length) { el.innerHTML = ''; return; }
+  el.innerHTML = s.queue.map((id, i) => {
+    const m = state.members.find(m => m.id === id);
+    return `<div class="queue-chip ${i === 0 ? 'queue-next' : ''}">
+      <span class="queue-pos">${i === 0 ? 'NEXT' : '#' + (i + 1)}</span>
+      ${esc(m ? m.name : '?')}
+    </div>`;
+  }).join('');
+}
+
+// ==================== TIMER ====================
+function timerStart(b) {
+  const t = timers[b];
+  if (t.running) return;
+
+  // Must have a rider
+  const bike = state.activeSession?.bikes[b];
+  if (!bike?.riderId) { toast('No rider on Bike ' + (b + 1)); return; }
+
+  t.running = true;
+  t.startMs = Date.now();
+  if (!t.elapsed) t.splitStart = 0; // first start
+
+  t.interval = setInterval(() => renderTimerDisplay(b), 100);
+
+  setBtns(b, true);
+}
+
+function timerLap(b) {
+  const t = timers[b];
+  if (!t.running) return;
+
+  const now = Date.now();
+  const totalElapsed = t.elapsed + (now - t.startMs);
+  const splitElapsed = totalElapsed - (t.laps.length ? t.laps[t.laps.length - 1].elapsed : 0);
+
+  t.laps.push({ elapsed: totalElapsed, split: splitElapsed });
+  renderLaps(b);
+}
+
+function timerStop(b) {
+  const t = timers[b];
+  if (!t.running) return;
+  clearInterval(t.interval); t.interval = null;
+  t.elapsed += Date.now() - t.startMs;
+  t.running = false;
+  renderTimerDisplay(b);
+  setBtns(b, false);
+}
+
+function timerReset(b) {
+  const t = timers[b];
+  if (t.running) { clearInterval(t.interval); t.interval = null; t.running = false; }
+  t.elapsed = 0; t.laps = [];
+  renderTimerDisplay(b);
+  renderLaps(b);
+  setBtns(b, false, true);
+}
+
+function setBtns(b, running, reset = false) {
+  document.getElementById(`bike${b}-start`).disabled = running;
+  document.getElementById(`bike${b}-lap`).disabled = !running;
+  document.getElementById(`bike${b}-stop`).disabled = !running;
+  document.getElementById(`bike${b}-reset`).disabled = running || reset;
+}
+
+function renderTimerDisplay(b) {
+  const t = timers[b];
+  const el = document.getElementById(`bike${b}-timer`);
+  const ms = t.running ? t.elapsed + (Date.now() - t.startMs) : t.elapsed;
+  el.textContent = formatMs(ms);
+  el.className = 'stopwatch' + (t.running ? ' running' : '');
+}
+
+function renderLaps(b) {
+  const t = timers[b];
+  const el = document.getElementById(`bike${b}-laps`);
+  if (!t.laps.length) { el.innerHTML = ''; return; }
+
+  const splits = t.laps.map(l => l.split);
+  const best = Math.min(...splits);
+  const worst = Math.max(...splits);
+
+  el.innerHTML = t.laps.map((l, i) => {
+    let cls = '';
+    if (splits[i] === best && t.laps.length > 1) cls = 'lap-best';
+    else if (splits[i] === worst && t.laps.length > 1) cls = 'lap-worst';
+    return `<div class="lap-item">
+      <span class="lap-num">Lap ${i + 1}</span>
+      <span class="lap-time ${cls}">${formatMs(l.split)}</span>
+    </div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ==================== HISTORY ====================
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!state.sessions.length) {
+    el.innerHTML = '<p class="history-empty">No completed sessions yet.</p>';
+    return;
+  }
+
+  el.innerHTML = state.sessions.map((s, si) => {
+    const totalRides = s.rideLog.length;
+    const durationMin = s.duration ? Math.round(s.duration / 60000) : '?';
+
+    const logHtml = s.rideLog.length ? s.rideLog.map(r => {
+      const m = state.members.find(m => m.id === r.riderId);
+      const name = m ? m.name : 'Unknown';
+      const bikeCls = r.bikeIdx === 0 ? 'b1' : 'b2';
+      const bikeLabel = `Bike ${r.bikeIdx + 1}`;
+      const best = r.laps.length ? Math.min(...r.laps) : null;
+      const lapsHtml = r.laps.length
+        ? r.laps.map((l, i) => `<span class="ride-log-lap ${l === best && r.laps.length > 1 ? 'best' : ''}">${formatMs(l)}</span>`).join('')
+        : '<span style="color:var(--muted);font-size:0.75rem">No laps recorded</span>';
+
+      return `<div class="ride-log-entry">
+        <div class="ride-log-header">
+          <span class="ride-log-rider">${esc(name)}</span>
+          <span class="ride-log-bike ${bikeCls}">${bikeLabel}</span>
+        </div>
+        <div class="ride-log-laps">${lapsHtml}</div>
+        ${r.laps.length ? `<div class="ride-log-total">Total: ${formatMs(r.totalMs)} &bull; Best lap: ${formatMs(best)}</div>` : ''}
+      </div>`;
+    }).join('') : '<p class="text-muted" style="padding:8px 0">No rides logged.</p>';
+
+    return `<div class="session-entry" id="sentry-${si}">
+      <div class="session-entry-header" onclick="toggleSession(${si})">
+        <div>
+          <div class="session-entry-title">${esc(s.dateLabel)}</div>
+          <div class="session-entry-meta">${totalRides} ride${totalRides !== 1 ? 's' : ''} &bull; ~${durationMin} min</div>
+        </div>
+        <div class="session-entry-chevron">&#9660;</div>
+      </div>
+      <div class="session-entry-body">${logHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSession(idx) {
+  document.getElementById('sentry-' + idx).classList.toggle('open');
+}
+
+// ==================== UTILS ====================
+function formatMs(ms) {
+  if (!ms && ms !== 0) return '--:--.--';
+  const totalTenths = Math.floor(ms / 100);
+  const tenths = totalTenths % 10;
+  const totalSecs = Math.floor(ms / 1000);
+  const secs = totalSecs % 60;
+  const mins = Math.floor(totalSecs / 60);
+  return `${pad(mins)}:${pad(secs)}.${tenths}`;
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// Keep info bar clock ticking
+setInterval(() => {
+  if (state.activeSession && document.getElementById('tab-session').classList.contains('active')) {
+    renderInfoBar();
+  }
+}, 5000);
+
+// ==================== INIT ====================
+renderMembers();
+renderSession();
+renderHistory();
+</script>
 </body>
 </html>
